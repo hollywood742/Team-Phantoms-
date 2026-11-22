@@ -1,6 +1,8 @@
 const $=s=>document.querySelector(s);
 const e=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-const get=n=>fetch(n+'.json').then(r=>r.json());
+let FB;const fb=()=>FB||(FB=(async()=>{const V='https://www.gstatic.com/firebasejs/10.13.0/';const[a,f,u]=await Promise.all([import(V+'firebase-app.js'),import(V+'firebase-firestore.js'),import(V+'firebase-auth.js')]);const app=a.initializeApp({apiKey:"AIzaSyC6i3NNQKLYc1tDD3txmpdGJpctFqTM-nI",authDomain:"the-phantoms-2026.firebaseapp.com",projectId:"the-phantoms-2026",appId:"1:362336193601:web:a9cbfd8c293df8b9d58ac0"});return{f,u,db:f.getFirestore(app),auth:u.getAuth(app)}})());
+// Content saved from admin.html (Firebase) wins; otherwise the .json files are used.
+const get=async n=>{try{const{f,db}=await fb();const s=await Promise.race([f.getDoc(f.doc(db,'site','phantom')),new Promise((_,r)=>setTimeout(r,4000))]);const v=s.exists()&&s.data().v2;if(v&&v[n])return v[n]}catch(x){}return fetch(n+'.json').then(r=>r.json())};
 const TBC='<p class="tbc">Awaiting confirmation.</p>';
 // External link button: only renders when a real URL exists in the data files.
 const ext=(l,u,c='')=>u?`<a class="btn ${c}" href="${e(u)}" target="_blank" rel="noopener">${e(l)}</a>`:'';
@@ -83,4 +85,4 @@ async about(){
   +sec('Esports team captains',`<div class="grid">${T.teams.map(t=>p(t.name+' captain',t.captain)).join('')}</div>`)
   +sec('TPCS administration',`<p>${e(A.tpcsAdmin||'League administration is separate from esports team leadership. Details awaiting confirmation.')}</p>`);
 }};
-pages[pg]().catch(()=>{main.innerHTML='<p class="tbc" style="padding:40px 0">Content could not load. Open the site through its web address, not as a local file.</p>'});
+if(pages[pg])pages[pg]().catch(x=>{main.innerHTML='<p class="tbc" style="padding:40px 0">Could not load: '+e(x&&x.message||x)+'</p>'});
