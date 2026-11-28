@@ -52,11 +52,12 @@ async tpcs(){
   main.innerHTML=`<div class="hero"><h1>Team Phantom Championship Series</h1></div><p id="hq-status" class="meta" role="status">Loading live competition data…</p>`;
 },
 async community(){
-  const C=await get('community');
-  main.innerHTML=`<div class="hero"><h1>Team Phantom Community</h1><p class="lead">${e(C.about)}</p><p class="meta">${e(C.notice)}</p><div class="row">${ext('Join the Discord',C.discord,'fill')}</div></div>`
-  +sec('Community roster',players(C.roster))+sec('Rocket League coaching',`<p>${e(C.coaching||'Details awaiting confirmation.')}</p>`)
-  +sec('Player development',`<p>${e(C.development||'Details awaiting confirmation.')}</p>`)
-  +sec('Finding teammates',`<p>${e(C.teammates||'Details awaiting confirmation.')}</p>`)+sec('Community tournaments and events',list(C.events));
+  const [C,S]=await Promise.all([get('community').catch(()=>({})),get('site').catch(()=>({}))]);
+  const invite=C.discord||S.links?.discord;
+  main.innerHTML=`<div class="hero"><p class="eyebrow">ALL RANKS. ONE PHANTOM.</p><h1>Team Phantom Community</h1><p class="lead">A welcoming Rocket League community for players of every rank.</p></div>`
+  +sec('About our community','<p>Whether you play casually or want to improve, Team Phantom is a place to connect with other Rocket League players.</p>')
+  +`<div class="grid"><article class="card"><h3>Find teammates</h3><p>Meet players for casual games, ranked matches and private games.</p></article><article class="card"><h3>Coaching &amp; events</h3><p>Improve your game through coaching opportunities, community tournaments and King of the Hill events.</p></article></div>`
+  +sec('Join our Discord',`<p>Meet the community and get involved.</p><div class="row">${ext('Join our Discord',invite,'fill')||int('Join Team Phantom','join.html','fill')}</div>`);
 },
 async join(){
   const S=await get('site'),L=S.links;
