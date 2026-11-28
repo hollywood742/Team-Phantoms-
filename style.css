@@ -40,3 +40,15 @@ ul.plain{padding-left:20px}
 footer{border-top:1px solid var(--line);padding:22px 20px;text-align:center;color:var(--m);font-size:13px;letter-spacing:.1em}
 a:focus-visible,button:focus-visible{outline:2px solid var(--pb);outline-offset:2px}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
+.lock{position:fixed;right:16px;bottom:16px;width:44px;height:44px;display:grid;place-items:center;background:#100d18;border:1px solid #2a2438;border-radius:50%;text-decoration:none;font-size:18px;opacity:.85}.lock:hover{border-color:#8b5cf6}
+
+/* Homepage only */
+body[data-page="home"] .home-hero{position:relative;isolation:isolate;display:grid;grid-template-columns:1.25fr 1fr;align-items:center;min-height:460px;gap:24px;padding:48px 36px;margin-top:24px;overflow:hidden;border:1px solid var(--line);background:radial-gradient(ellipse at 80% 45%,#382268 0%,#161023 42%,#0b0911 76%);border-radius:18px}
+body[data-page="home"] .home-hero:before{content:"";position:absolute;inset:0;z-index:-1;background:repeating-linear-gradient(125deg,transparent 0 54px,#a78bfa0b 55px 56px);pointer-events:none}
+.eyebrow{font-size:12px;font-weight:700;letter-spacing:.16em;color:var(--pb)}
+.home-copy h1{font-size:clamp(38px,6.5vw,78px);font-style:italic;line-height:1.02;margin:16px 0}.home-copy h1 span{color:var(--pb)}
+.home-emblem img{display:block;width:100%;max-width:360px;margin:auto;object-fit:contain;filter:drop-shadow(0 0 35px #8b5cf650)}
+.home-strip{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:18px 0;border-bottom:1px solid var(--line);font-size:12px;letter-spacing:.08em;color:var(--m);font-weight:700}
+.home-section{margin-top:52px}.home-section h2,.home-community h2{font-size:clamp(22px,3vw,32px);margin:8px 0 12px;border:0;padding:0}.home-description{color:#cfc9e0;margin-bottom:20px}.home-actions{margin-top:20px}
+.home-team,.home-league{display:flex;flex-direction:column;align-items:flex-start;gap:12px;padding:24px;background:linear-gradient(145deg,var(--panel),#0c0a12);border:1px solid var(--line);border-top:3px solid var(--c);border-radius:12px;text-decoration:none;transition:transform .15s,border-color .15s}.home-team:hover,.home-league:hover{transform:translateY(-3px);border-color:var(--c)}.home-team .logo{width:112px;height:112px;align-self:center}.home-team h3{font-size:17px}.home-league h3{font-size:22px}.home-league .eyebrow{color:var(--c)}.home-link{color:var(--pb);font-weight:700;margin-top:auto}.home-community{margin-top:52px;padding:30px;display:flex;justify-content:space-between;align-items:center;gap:24px;flex-wrap:wrap;background:var(--panel);border:1px solid var(--line);border-radius:12px}.home-community p:not(.eyebrow){max-width:55ch;color:#cfc9e0}
+@media(max-width:760px){body[data-page="home"] .home-hero{grid-template-columns:1fr;padding:28px 20px;min-height:0}.home-emblem{grid-row:1}.home-emblem img{max-width:170px}.home-strip{justify-content:flex-start}.home-community{padding:20px}}

@@ -20,31 +20,27 @@ const tcard=(t,M)=>`<article class="card" style="--c:${e(t.color)}">${logo(t)}<h
 const main=$('main'),pg=document.body.dataset.page;
 const pages={
 async home(){
-  const[S,T,M]=await Promise.all([get('site'),get('teams'),get('matches')]);const TT=Object.fromEntries(T.teams.map(t=>[t.slug,t]));
-  const up=M.matches.filter(m=>m.status==='upcoming'),fin=M.matches.filter(m=>m.status==='final').slice(-5).reverse();
-  main.innerHTML=`<div class="hero"><h1>COMPETE.<br><span>IMPROVE.</span><br>REPRESENT.</h1><p class="lead">${e(S.intro)}</p><div class="row">${ext('Join Discord',S.links.discord,'fill')}${int('Join us','join.html')}</div></div>`
-  +sec('Our esports teams',`<div class="grid">${T.teams.map(t=>tcard(t,M.matches)).join('')}</div>`)
-  +sec('Upcoming matches',tbl(MH,mrows(up,TT)))+sec('Recent results',tbl(MH,mrows(fin,TT)))
-  +sec('Team Phantom Championship Series',`<p>${e(S.tpcs)}</p><div class="row" style="margin-top:12px">${int('Explore TPCS','tpcs.html')}</div>`)
-  +sec('Community and coaching',`<p>${e(S.community)}</p><div class="row" style="margin-top:12px">${int('Visit the community','community.html')}</div>`)
-  +sec('Recruitment',`<p>${e(S.recruit)}</p><div class="row" style="margin-top:12px">${int('See how to join','join.html')}</div>`)
-  +(S.links.discord?sec('Join Discord',`<div class="row">${ext('Join our Discord',S.links.discord,'fill')}</div>`):'');
+ const S=await get('site');
+ const links=S.links||{};
+ main.innerHTML=`<div class="home-hero"><div class="home-copy"><p class="eyebrow">ROCKET LEAGUE ESPORTS ORGANIZATION</p><h1>TEAM<br><span>PHANTOM</span></h1><p class="lead">Compete. Improve. Represent. A home for competitive players and a community for every rank.</p><div class="row">${int('Explore esports','esports.html','fill')}${ext('Join Discord',links.discord)||int('Join Team Phantom','join.html')}</div></div><div class="home-emblem"><img src="logo.png" alt="Team Phantom logo"></div></div>
+ <div class="home-strip"><span>01 / COMPETITIVE ESPORTS</span><span>02 / FRANCHISE LEAGUES</span><span>03 / COMMUNITY</span></div>
+ <section class="home-section"><p class="eyebrow">01 / REPRESENT</p><h2>Competitive esports</h2><p class="home-description">Meet the teams representing Team Phantom in competitive Rocket League.</p><div id="home-teams" class="grid"><p class="meta">Loading official teams…</p></div><div class="row home-actions">${int('All esports teams','esports.html')}${ext('Apply for tryouts',links.tryouts)||int('Tryout information','join.html')}</div></section>
+ <section class="home-section"><p class="eyebrow">02 / COMPETE</p><h2>Team Phantom Championship Series</h2><p class="home-description">Three leagues. One 2v2 franchise competition. Find your division.</p><div class="grid">${[['Uprising','Silver – Platinum 2','#38bdf8'],['Ascent','Platinum 3 – Diamond 3','#a78bfa'],['Eclipse','Champion 1 – Grand Champion','#f59e0b']].map(([n,r,c],i)=>`<a class="home-league" style="--c:${c}" href="tpcs.html?league=${encodeURIComponent(n)}"><span class="eyebrow">DIVISION 0${i+1}</span><h3>${n}</h3><p>${r}</p><span class="home-link">Explore league →</span></a>`).join('')}</div></section>
+ <section class="home-community"><div><p class="eyebrow">03 / IMPROVE</p><h2>More than a team.</h2><p>Find teammates, develop your skills through coaching, and be part of the Team Phantom community.</p></div><div class="row">${int('Explore community','community.html')}${int('Join us','join.html','fill')}</div></section>`;
+ try {
+ const [{f,db},T]=await Promise.all([fb(),get('teams')]);
+ const snap=await f.getDoc(f.doc(db,'site','phantom_hq'));
+ if(!snap.exists())throw new Error('Not published');
+ const teams=snap.data().esports||[];
+ const norm=x=>String(x||'').trim().toLowerCase();
+ $('#home-teams').innerHTML=teams.map(t=>{const b=(T.teams||[]).find(x=>norm(x.name)===norm(t.name));return `<a class="home-team" href="team.html?t=${encodeURIComponent(b?.slug||t.name)}" style="--c:${e(b?.color||'#8b5cf6')}">${b?logo(b):'<span class="mono">PH</span>'}<h3>${e(t.name)}</h3><span class="home-link">View roster →</span></a>`;}).join('')||'<p class="meta">Official teams will appear when registered.</p>';
+ }catch(err){$('#home-teams').innerHTML='<p class="meta">Live team data is currently unavailable. Visit the esports page for more information.</p>';}
 },
 async esports(){
-  const[T,M]=await Promise.all([get('teams'),get('matches')]);const TT=Object.fromEntries(T.teams.map(t=>[t.slug,t]));
-  main.innerHTML=`<div class="hero"><h1>Esports</h1><p class="lead">Three official teams, equal status. Each represents Team Phantom independently in competitive Rocket League.</p></div>`
-  +`<div class="grid">${T.teams.map(t=>tcard(t,M.matches)).join('')}</div>`
-  +sec('External tournament results',tbl(MH,mrows(M.matches,TT)));
+  main.innerHTML=`<div class="hero"><h1>Esports</h1><p class="lead">Team Phantom competitive Rocket League.</p></div><p id="hq-status" class="meta" role="status">Loading live esports data…</p>`;
 },
 async team(){
-  const[T,M]=await Promise.all([get('teams'),get('matches')]);const TT=Object.fromEntries(T.teams.map(t=>[t.slug,t]));
-  const t=TT[new URLSearchParams(location.search).get('t')];
-  if(!t){main.innerHTML=`<div class="hero"><h1>Team not found</h1><p class="lead">${int('Back to esports','esports.html')}</p></div>`;return}
-  document.title=t.name+' | Team Phantom';main.style.setProperty('--c',t.color);
-  main.innerHTML=`<div class="hero" style="--c:${e(t.color)}">${logo(t)}<h1 style="margin-top:14px">${e(t.name)}</h1><p class="meta">Captain: ${e(t.captain||'Awaiting confirmation')} · Record: ${rec(M.matches,t.slug)}</p></div>`
-  +sec('Starting roster',players(t.starters))+sec('Substitutes',players(t.subs))
-  +sec('Upcoming tournaments',list(t.tournaments))
-  +sec('Match history',tbl(MH,mrows(M.matches.filter(m=>m.team===t.slug),TT)))+sec('Achievements',list(t.achievements));
+  main.innerHTML=`<div class="hero"><h1>Esports team</h1>${int('Back to esports','esports.html')}</div><p id="hq-status" class="meta" role="status">Loading live esports data…</p>`;
 },
 async tpcs(){
   main.innerHTML=`<div class="hero"><h1>Team Phantom Championship Series</h1></div><p id="hq-status" class="meta" role="status">Loading live competition data…</p>`;
@@ -85,7 +81,7 @@ if(['tpcs','esports','team'].includes(pg)) (async()=>{
  if(pg==='tpcs') {
  const leagues=['Uprising','Ascent','Eclipse'];
  const ranges=['Silver – Platinum 2','Platinum 3 – Diamond 3','Champion 1 – Grand Champion'];
- let active=0;
+ let active=Math.max(0,leagues.findIndex(l=>l.toLowerCase()===(new URLSearchParams(location.search).get('league')||'').toLowerCase()));
  panel.innerHTML+=`<div class="row" role="group" aria-label="Choose league">${leagues.map((l,i)=>`<button type="button" class="btn" data-league="${i}" style="font:inherit;cursor:pointer;background:var(--panel)" aria-pressed="false">${l}</button>`).join('')}</div><div data-league-content></div>`;
  const content=panel.querySelector('[data-league-content]');
  const render=()=>{
@@ -106,11 +102,25 @@ if(['tpcs','esports','team'].includes(pg)) (async()=>{
  panel.querySelectorAll('[data-league]').forEach(b=>b.addEventListener('click',()=>{active=Number(b.dataset.league);render();}));
  render();
  }
- else {let teams=d.esports;if(pg==='team'){const slug=new URLSearchParams(location.search).get('t');const T=await get('teams');const selected=T.teams.find(t=>t.slug===slug);teams=teams.filter(t=>selected&&t.name.toLowerCase()===selected.name.toLowerCase());} for(const t of teams)panel.innerHTML+=sec(e(t.name)+' — Official roster',tbl(['Player','Position'],t.roster.map(r=>[e(r.name),e(r.position)])))+sec(e(t.name)+' — Completed scrims',tbl(['Opponent','Date','Score'],t.scrims.map(s=>[e(s.opponent),e(s.scheduled),e(s.wins+'-'+s.losses)])));}
+ else {
+ const T=await get('teams');
+ const norm=x=>String(x||'').toLowerCase().trim();
+ const brand=t=>T.teams.find(b=>norm(b.name)===norm(t.name));
+ const teams=d.esports||[];
+ const slug=new URLSearchParams(location.search).get('t');
+ const selected=teams.find(t=>brand(t)?.slug===slug||t.name===slug);
+ const record=t=>{const r=t.scrims||[];return r.length?`${r.filter(x=>x.wins>x.losses).length}-${r.filter(x=>x.wins<x.losses).length}`:'No completed scrims';};
+ const details=t=>sec('Official roster',tbl(['Player','Position'],(t.roster||[]).map(r=>[e(r.name),e(r.position)])))+sec('Completed scrims',tbl(['Opponent','Date','Score'],(t.scrims||[]).map(r=>[e(r.opponent),e(r.scheduled),e(r.wins+'-'+r.losses)])));
+ if(pg==='esports'){
+ panel.innerHTML=sec('Official esports teams',`<div class="grid">${teams.map(t=>{const b=brand(t);return `<article class="card" style="--c:${e(b?.color||'inherit')}">${b?logo(b):''}<h3>${e(t.name)}</h3><p>Scrim series record: ${e(record(t))}</p>${int('View roster','team.html?t='+encodeURIComponent(b?.slug||t.name))}</article>`;}).join('')||'<p>No esports teams registered yet.</p>'}</div>`);
+ }else if(selected){const b=brand(selected);document.title=selected.name+' | Team Phantom';main.innerHTML=`<div class="hero" style="--c:${e(b?.color||'inherit')}">${b?logo(b):''}<h1>${e(selected.name)}</h1><p class="meta">Scrim series record: ${e(record(selected))}</p>${int('Back to esports','esports.html')}</div>`;panel.innerHTML=details(selected);}
+ else {panel.innerHTML='<p class="tbc">This team is not currently registered in Phantom HQ.</p>';}
+ panel.innerHTML+=`<p class="meta">Last published: ${e(new Date(d.updated).toLocaleString())}</p>`;
+ }
  // Wait for the existing page renderer to finish before appending.
  const attach=()=>{if(main.querySelector('section')||main.querySelector('.hero')){if(pg==='tpcs'){
  main.querySelector('#hq-status')?.remove();
  main.append(panel);
- }else main.append(panel);return true;}return false;};
+ }else {main.querySelector('#hq-status')?.remove();main.append(panel);}return true;}return false;};
  if(!attach()){const observer=new MutationObserver(()=>{if(attach())observer.disconnect();});observer.observe(main,{childList:true});}
 })().catch(err=>{console.warn('Phantom HQ data unavailable',err);const status=main.querySelector('#hq-status');if(status)status.textContent='Live competition data is currently unavailable. Please refresh later.';});
