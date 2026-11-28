@@ -86,3 +86,18 @@ async about(){
   +sec('TPCS administration',`<p>${e(A.tpcsAdmin||'League administration is separate from esports team leadership. Details awaiting confirmation.')}</p>`);
 }};
 if(pages[pg])pages[pg]().catch(x=>{main.innerHTML='<p class="tbc" style="padding:40px 0">Could not load: '+e(x&&x.message||x)+'</p>'});
+
+// Separate bot-managed competition section; never writes to the editor document.
+if(['tpcs','esports','team'].includes(pg)) (async()=>{
+ const {f,db}=await fb();
+ const snap=await f.getDoc(f.doc(db,'site','phantom_hq'));
+ if(!snap.exists())return;
+ const d=snap.data();
+ const panel=document.createElement('div');
+ panel.innerHTML=sec('Phantom HQ — Live competition data',`<p class="meta">Last published: ${e(new Date(d.updated).toLocaleString())}</p>`);
+ if(pg==='tpcs') panel.innerHTML+=sec('Official rosters',tbl(['League','Team','Captain','Players'],d.teams.map(t=>[e(t.league),e(t.name),e(t.captain),e(t.players.join(', '))])))+sec('Official standings',tbl(['League','Team','W','L','Game diff'],d.standings.map(t=>[e(t.league),e(t.team),e(t.w),e(t.l),e(t.gf-t.ga)])))+sec('Official schedule and results',tbl(['Week','League','Stage','Match','Date','Score'],d.matches.map(m=>[e(m.week),e(m.league),e(m.stage),e(m.home+' vs '+m.away),e(m.date||'TBD'),e(m.score||'—')])))+sec('Player statistics',tbl(['League','Player','Goals','Assists','Saves','Shots','Demos','Score'],d.stats.map(s=>['league','username','goals','assists','saves','shots','demos','score'].map(k=>e(s[k])))))+sec('Registered free agents',tbl(['League','Player','Rank'],d.free.map(p=>[e(p.registration_league),e(p.username),e(p.rank)])));
+ else {let teams=d.esports;if(pg==='team'){const slug=new URLSearchParams(location.search).get('t');const T=await get('teams');const selected=T.teams.find(t=>t.slug===slug);teams=teams.filter(t=>selected&&t.name.toLowerCase()===selected.name.toLowerCase());} for(const t of teams)panel.innerHTML+=sec(e(t.name)+' — Official roster',tbl(['Player','Position'],t.roster.map(r=>[e(r.name),e(r.position)])))+sec(e(t.name)+' — Completed scrims',tbl(['Opponent','Date','Score'],t.scrims.map(s=>[e(s.opponent),e(s.scheduled),e(s.wins+'-'+s.losses)])));}
+ // Wait for the existing page renderer to finish before appending.
+ const attach=()=>{if(main.querySelector('section')||main.querySelector('.hero')){main.append(panel);return true;}return false;};
+ if(!attach()){const observer=new MutationObserver(()=>{if(attach())observer.disconnect();});observer.observe(main,{childList:true});}
+})().catch(err=>console.warn('Phantom HQ data unavailable',err));
