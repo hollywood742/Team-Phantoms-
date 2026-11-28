@@ -17,6 +17,16 @@ const rec=(M,s)=>{const f=M.filter(m=>m.team===s&&m.status==='final');if(!f.leng
 const logo=(t,c='logo')=>`<img class="${c}" src="${e(t.logo)}" alt="${e(t.name)} logo" data-m="${e(t.short)}">`;
 document.addEventListener('error',ev=>{const i=ev.target;if(i.tagName==='IMG'&&i.dataset.m)i.outerHTML=`<span class="mono">${e(i.dataset.m)}</span>`},true);
 const tcard=(t,M)=>`<article class="card" style="--c:${e(t.color)}">${logo(t)}<h3>${e(t.name)}</h3><p>Record: ${rec(M,t.slug)}</p>${int('View roster','team.html?t='+t.slug)}</article>`;
+
+const originalBrands=[{"name": "Team Phantom Black", "slug": "black", "short": "PB", "color": "#e0b23d", "logo": "team-black.png"}, {"name": "Team Cypher", "slug": "cypher", "short": "TC", "color": "#22d3ee", "logo": "team-cypher.png"}, {"name": "Team Ghost", "slug": "ghost", "short": "TG", "color": "#ef4444", "logo": "team-ghost.png"}];
+const brandKey=n=>String(n||'').toLowerCase().replace(/[^a-z0-9]/g,'').replace(/^team/,'').replace(/esports$/,'');
+const sameBrand=(a,b)=>brandKey(a)===brandKey(b);
+const mergeEsports=(live,extra=[])=>{
+ const brands=originalBrands.map(b=>({...b,...(extra.find(x=>sameBrand(x.name,b.name))||{}),logo:b.logo,slug:b.slug}));
+ const all=[...brands,...extra.filter(b=>!brands.some(x=>sameBrand(x.name,b.name)))];
+ return [...all.map(b=>{const t=live.find(x=>sameBrand(x.name,b.name)||brandKey(x.name)===b.slug);return {...(t||{}),name:b.name,brand:b,registered:!!t};}),...live.filter(t=>!all.some(b=>sameBrand(t.name,b.name)||brandKey(t.name)===b.slug)).map(t=>({...t,registered:true}))];
+};
+
 const main=$('main'),pg=document.body.dataset.page;
 const pages={
 async home(){
@@ -27,14 +37,10 @@ async home(){
  <section class="home-section"><p class="eyebrow">01 / REPRESENT</p><h2>Competitive esports</h2><p class="home-description">Meet the teams representing Team Phantom in competitive Rocket League.</p><div id="home-teams" class="grid"><p class="meta">Loading official teams…</p></div><div class="row home-actions">${int('All esports teams','esports.html')}${ext('Apply for tryouts',links.tryouts)||int('Tryout information','join.html')}</div></section>
  <section class="home-section"><p class="eyebrow">02 / COMPETE</p><h2>Team Phantom Championship Series</h2><p class="home-description">Three leagues. One 2v2 franchise competition. Find your division.</p><div class="grid">${[['Uprising','Silver – Platinum 2','#38bdf8'],['Ascent','Platinum 3 – Diamond 3','#a78bfa'],['Eclipse','Champion 1 – Grand Champion','#f59e0b']].map(([n,r,c],i)=>`<a class="home-league" style="--c:${c}" href="tpcs.html?league=${encodeURIComponent(n)}"><span class="eyebrow">DIVISION 0${i+1}</span><h3>${n}</h3><p>${r}</p><span class="home-link">Explore league →</span></a>`).join('')}</div></section>
  <section class="home-community"><div><p class="eyebrow">03 / IMPROVE</p><h2>More than a team.</h2><p>Find teammates, develop your skills through coaching, and be part of the Team Phantom community.</p></div><div class="row">${int('Explore community','community.html')}${int('Join us','join.html','fill')}</div></section>`;
- try {
- const [{f,db},T]=await Promise.all([fb(),get('teams')]);
- const snap=await f.getDoc(f.doc(db,'site','phantom_hq'));
- if(!snap.exists())throw new Error('Not published');
- const teams=snap.data().esports||[];
- const norm=x=>String(x||'').trim().toLowerCase();
- $('#home-teams').innerHTML=teams.map(t=>{const b=(T.teams||[]).find(x=>norm(x.name)===norm(t.name));return `<a class="home-team" href="team.html?t=${encodeURIComponent(b?.slug||t.name)}" style="--c:${e(b?.color||'#8b5cf6')}">${b?logo(b):'<span class="mono">PH</span>'}<h3>${e(t.name)}</h3><span class="home-link">View roster →</span></a>`;}).join('')||'<p class="meta">Official teams will appear when registered.</p>';
- }catch(err){$('#home-teams').innerHTML='<p class="meta">Live team data is currently unavailable. Visit the esports page for more information.</p>';}
+ const renderHome=teams=>{$('#home-teams').innerHTML=teams.map(t=>{const b=t.brand;return `<a class="home-team" href="team.html?t=${encodeURIComponent(b?.slug||t.name)}" style="--c:${e(b?.color||'#8b5cf6')}">${b?logo(b):'<span class="mono">PH</span>'}<h3>${e(t.name)}</h3><span class="home-link">View roster →</span></a>`;}).join('');};
+ renderHome(mergeEsports([]));
+ try {const {f,db}=await fb();const snap=await f.getDoc(f.doc(db,'site','phantom_hq'));if(snap.exists())renderHome(mergeEsports(snap.data().esports||[]));}catch(err){console.warn('Live esports unavailable',err);}
+
 },
 async esports(){
   main.innerHTML=`<div class="hero"><h1>Esports</h1><p class="lead">Team Phantom competitive Rocket League.</p></div><p id="hq-status" class="meta" role="status">Loading live esports data…</p>`;
@@ -103,17 +109,15 @@ if(['tpcs','esports','team'].includes(pg)) (async()=>{
  render();
  }
  else {
- const T=await get('teams');
- const norm=x=>String(x||'').toLowerCase().trim();
- const brand=t=>T.teams.find(b=>norm(b.name)===norm(t.name));
- const teams=d.esports||[];
+ const brand=t=>t.brand;
+ const teams=mergeEsports(d.esports||[]);
  const slug=new URLSearchParams(location.search).get('t');
  const selected=teams.find(t=>brand(t)?.slug===slug||t.name===slug);
- const record=t=>{const r=t.scrims||[];return r.length?`${r.filter(x=>x.wins>x.losses).length}-${r.filter(x=>x.wins<x.losses).length}`:'No completed scrims';};
+ const record=t=>{if(!t.registered)return 'Roster not yet published';const r=t.scrims||[];return r.length?`${r.filter(x=>x.wins>x.losses).length}-${r.filter(x=>x.wins<x.losses).length}`:'No completed scrims';};
  const details=t=>sec('Official roster',tbl(['Player','Position'],(t.roster||[]).map(r=>[e(r.name),e(r.position)])))+sec('Completed scrims',tbl(['Opponent','Date','Score'],(t.scrims||[]).map(r=>[e(r.opponent),e(r.scheduled),e(r.wins+'-'+r.losses)])));
  if(pg==='esports'){
  panel.innerHTML=sec('Official esports teams',`<div class="grid">${teams.map(t=>{const b=brand(t);return `<article class="card" style="--c:${e(b?.color||'inherit')}">${b?logo(b):''}<h3>${e(t.name)}</h3><p>Scrim series record: ${e(record(t))}</p>${int('View roster','team.html?t='+encodeURIComponent(b?.slug||t.name))}</article>`;}).join('')||'<p>No esports teams registered yet.</p>'}</div>`);
- }else if(selected){const b=brand(selected);document.title=selected.name+' | Team Phantom';main.innerHTML=`<div class="hero" style="--c:${e(b?.color||'inherit')}">${b?logo(b):''}<h1>${e(selected.name)}</h1><p class="meta">Scrim series record: ${e(record(selected))}</p>${int('Back to esports','esports.html')}</div>`;panel.innerHTML=details(selected);}
+ }else if(selected){const b=brand(selected);document.title=selected.name+' | Team Phantom';main.innerHTML=`<div class="hero" style="--c:${e(b?.color||'inherit')}">${b?logo(b):''}<h1>${e(selected.name)}</h1><p class="meta">Scrim series record: ${e(record(selected))}</p>${int('Back to esports','esports.html')}</div>`;panel.innerHTML=selected.registered?details(selected):'<p class="meta">Roster not yet published in Phantom HQ.</p>';}
  else {panel.innerHTML='<p class="tbc">This team is not currently registered in Phantom HQ.</p>';}
  panel.innerHTML+=`<p class="meta">Last published: ${e(new Date(d.updated).toLocaleString())}</p>`;
  }
