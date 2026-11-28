@@ -4,12 +4,12 @@
 <body data-page="admin"><header><div class="bar"><a class="brand" href="index.html"><img src="logo.png" alt="" onerror="this.remove()">TEAM PHANTOM</a><a href="index.html">Back to site</a></div></header>
 <main><h1 style="margin:30px 0 10px">Editor</h1>
 <div id="lg"><label>Password</label><input id="pw" type="password"><p style="margin-top:10px"><button id="go">Sign in</button></p></div>
-<div id="ed" hidden><label>What do you want to edit?</label><select id="ds"><option value="teams">Teams: captains, rosters, achievements</option><option value="matches">Esports matches and results</option><option value="tpcs">TPCS</option><option value="community">Community</option><option value="leadership">About / leadership</option><option value="site">Home text and links (Discord, tryouts)</option></select>
+<div id="ed" hidden><label>What do you want to edit?</label><select id="ds"><option value="teams">Teams: captains, rosters, achievements</option><option value="matches">Esports matches and results</option><option value="community">Community</option><option value="leadership">About / leadership</option><option value="site">Home text and links (Discord, tryouts)</option></select>
 <div id="fm"></div><p><button id="sv">Save changes</button></p><p id="st"></p></div></main>
 <script src="site.js"></script>
 <script>
 const EM='gomezivj@gmail.com',P={gamertag:'',rank:''};
-const TPL={starters:P,subs:P,roster:P,matches:{team:'',opponent:'',tournament:'',date:'',status:'upcoming',result:'',score:''},franchises:{name:'',captain:'',players:[]},standings:{league:'',team:'',w:'',l:'',pts:''},schedule:{week:'',league:'',home:'',away:'',date:''},results:{week:'',league:'',home:'',away:'',score:''},history:{season:'',league:'',champion:''},leagues:{name:'',description:''},teams:{name:'',slug:'',short:'',color:'#8b5cf6',logo:'',captain:'',starters:[],subs:[],tournaments:[],achievements:[]}};
+const TPL={starters:P,subs:P,roster:P,matches:{team:'',opponent:'',tournament:'',date:'',status:'upcoming',result:'',score:''},teams:{name:'',slug:'',short:'',color:'#8b5cf6',logo:'',captain:'',starters:[],subs:[],tournaments:[],achievements:[]}};
 const el=(t,c,x)=>{const n=document.createElement(t);if(c)n.className=c;if(x)n.textContent=x;return n};
 const clone=o=>JSON.parse(JSON.stringify(o));
 let D,N;

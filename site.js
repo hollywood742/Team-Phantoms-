@@ -47,20 +47,7 @@ async team(){
   +sec('Match history',tbl(MH,mrows(M.matches.filter(m=>m.team===t.slug),TT)))+sec('Achievements',list(t.achievements));
 },
 async tpcs(){
-  const D=await get('tpcs');
-  main.innerHTML=`<div class="hero"><h1>Team Phantom Championship Series</h1><p class="lead">${e(D.about)}</p></div>`
-  +sec('Leagues',`<div class="grid">${D.leagues.map(l=>`<article class="card"><h3>${e(l.name)}</h3><p>${e(l.description||'Details awaiting confirmation.')}</p></article>`).join('')}</div>`)
-  +sec('How it works',list(D.howItWorks))+sec('Competitive divisions',list(D.divisions))
-  +sec('Franchise registration',`<p>${e(D.registration.notes||'Details awaiting confirmation.')}</p><div class="row" style="margin-top:10px">${ext('Register a franchise',D.registration.url,'fill')}</div>`)
-  +sec('Franchise teams and rosters',tbl(['Franchise','Captain','Players'],D.franchises.map(f=>[e(f.name),e(f.captain||'—'),e((f.players||[]).join(', '))])))
-  +sec('Standings',tbl(['League','Team','W','L','Pts'],D.standings.map(s=>[e(s.league),e(s.team),e(s.w),e(s.l),e(s.pts)])))
-  +sec('Weekly schedule',tbl(['Week','League','Match','Date'],D.schedule.map(s=>[e(s.week),e(s.league),e(s.home+' vs '+s.away),e(s.date)])))
-  +sec('Match results',tbl(['Week','League','Match','Score'],D.results.map(s=>[e(s.week),e(s.league),e(s.home+' vs '+s.away),e(s.score)])))
-  +sec('League currency',`<p>${e(D.currency.summary||'Rules and amounts awaiting confirmation.')}</p><h3 style="margin-top:12px">Earning</h3>${list(D.currency.earn)}<h3 style="margin-top:12px">Spending</h3>${list(D.currency.spend)}`)
-  +sec('Free agency',`<p>${e(D.freeAgency.notes||'')}</p>${list((D.freeAgency.players||[]))}`)
-  +sec('Playoffs',`<p>${e(D.playoffs.notes||'Awaiting confirmation.')}</p><div class="row">${ext('View bracket',D.playoffs.bracketUrl)}</div>`)
-  +sec('Championship history',tbl(['Season','League','Champion'],D.history.map(h=>[e(h.season),e(h.league),e(h.champion)])))
-  +sec('League rules',list(D.rules));
+  main.innerHTML=`<div class="hero"><h1>Team Phantom Championship Series</h1></div><p id="hq-status" class="meta" role="status">Loading live competition data…</p>`;
 },
 async community(){
   const C=await get('community');
@@ -91,13 +78,39 @@ if(pages[pg])pages[pg]().catch(x=>{main.innerHTML='<p class="tbc" style="padding
 if(['tpcs','esports','team'].includes(pg)) (async()=>{
  const {f,db}=await fb();
  const snap=await f.getDoc(f.doc(db,'site','phantom_hq'));
- if(!snap.exists())return;
+ if(!snap.exists())throw new Error('Competition data has not been published yet.');
  const d=snap.data();
  const panel=document.createElement('div');
  panel.innerHTML=sec('Phantom HQ — Live competition data',`<p class="meta">Last published: ${e(new Date(d.updated).toLocaleString())}</p>`);
- if(pg==='tpcs') panel.innerHTML+=sec('Official rosters',tbl(['League','Team','Captain','Players'],d.teams.map(t=>[e(t.league),e(t.name),e(t.captain),e(t.players.join(', '))])))+sec('Official standings',tbl(['League','Team','W','L','Game diff'],d.standings.map(t=>[e(t.league),e(t.team),e(t.w),e(t.l),e(t.gf-t.ga)])))+sec('Official schedule and results',tbl(['Week','League','Stage','Match','Date','Score'],d.matches.map(m=>[e(m.week),e(m.league),e(m.stage),e(m.home+' vs '+m.away),e(m.date||'TBD'),e(m.score||'—')])))+sec('Player statistics',tbl(['League','Player','Goals','Assists','Saves','Shots','Demos','Score'],d.stats.map(s=>['league','username','goals','assists','saves','shots','demos','score'].map(k=>e(s[k])))))+sec('Registered free agents',tbl(['League','Player','Rank'],d.free.map(p=>[e(p.registration_league),e(p.username),e(p.rank)])));
+ if(pg==='tpcs') {
+ const leagues=['Uprising','Ascent','Eclipse'];
+ const ranges=['Silver – Platinum 2','Platinum 3 – Diamond 3','Champion 1 – Grand Champion'];
+ let active=0;
+ panel.innerHTML+=`<div class="row" role="group" aria-label="Choose league">${leagues.map((l,i)=>`<button type="button" class="btn" data-league="${i}" style="font:inherit;cursor:pointer;background:var(--panel)" aria-pressed="false">${l}</button>`).join('')}</div><div data-league-content></div>`;
+ const content=panel.querySelector('[data-league-content]');
+ const render=()=>{
+ const l=leagues[active], filter=(a,k='league')=>(a||[]).filter(x=>String(x[k]||'').toLowerCase()===l.toLowerCase());
+ panel.querySelectorAll('[data-league]').forEach(b=>{const selected=Number(b.dataset.league)===active;b.classList.toggle('fill',selected);b.style.background=selected?'var(--p)':'var(--panel)';b.setAttribute('aria-pressed',String(selected));});
+ const matches=filter(d.matches), regular=matches.filter(m=>m.stage==='Regular'), playoffs=matches.filter(m=>m.stage!=='Regular');
+ const matchRows=ms=>ms.map(m=>[e(m.week),e(m.stage),e(m.home+' vs '+m.away),e(m.date||'TBD'),e(m.score||'—')]);
+ const mh=['Week','Stage','Match','Date','Score'];
+ content.innerHTML=`<h2>${l} League</h2><p class="meta">${ranges[active]} · Season ${e(d.season)}</p>`
+ +sec('Rosters',`<div class="grid">${filter(d.teams).map(t=>`<article class="card"><h3>${e(t.name)}</h3><p>Captain: ${e(t.captain)}</p>${list(t.players)}</article>`).join('')||TBC}</div>`)
+ +sec('Standings',tbl(['#','Team','W','L','Game diff'],filter(d.standings).map((t,i)=>[e(i+1),e(t.team),e(t.w),e(t.l),e(t.gf-t.ga)])))
+ +sec('Weekly schedule',tbl(mh,matchRows(regular.filter(m=>!m.score))))
+ +sec('Match results',tbl(mh,matchRows(regular.filter(m=>m.score))))
+ +sec('Player statistics',tbl(['Player','Goals','Assists','Saves','Shots','Demos','Score'],filter(d.stats).map(s=>['username','goals','assists','saves','shots','demos','score'].map(k=>e(s[k])))))
+ +sec('Free agents',tbl(['Player','Rank'],filter(d.free,'registration_league').map(p=>[e(p.username),e(p.rank)])))
+ +sec('Playoffs',tbl(mh,matchRows(playoffs)));
+ };
+ panel.querySelectorAll('[data-league]').forEach(b=>b.addEventListener('click',()=>{active=Number(b.dataset.league);render();}));
+ render();
+ }
  else {let teams=d.esports;if(pg==='team'){const slug=new URLSearchParams(location.search).get('t');const T=await get('teams');const selected=T.teams.find(t=>t.slug===slug);teams=teams.filter(t=>selected&&t.name.toLowerCase()===selected.name.toLowerCase());} for(const t of teams)panel.innerHTML+=sec(e(t.name)+' — Official roster',tbl(['Player','Position'],t.roster.map(r=>[e(r.name),e(r.position)])))+sec(e(t.name)+' — Completed scrims',tbl(['Opponent','Date','Score'],t.scrims.map(s=>[e(s.opponent),e(s.scheduled),e(s.wins+'-'+s.losses)])));}
  // Wait for the existing page renderer to finish before appending.
- const attach=()=>{if(main.querySelector('section')||main.querySelector('.hero')){main.append(panel);return true;}return false;};
+ const attach=()=>{if(main.querySelector('section')||main.querySelector('.hero')){if(pg==='tpcs'){
+ main.querySelector('#hq-status')?.remove();
+ main.append(panel);
+ }else main.append(panel);return true;}return false;};
  if(!attach()){const observer=new MutationObserver(()=>{if(attach())observer.disconnect();});observer.observe(main,{childList:true});}
-})().catch(err=>console.warn('Phantom HQ data unavailable',err));
+})().catch(err=>{console.warn('Phantom HQ data unavailable',err);const status=main.querySelector('#hq-status');if(status)status.textContent='Live competition data is currently unavailable. Please refresh later.';});
