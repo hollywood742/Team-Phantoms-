@@ -1,9 +1,7 @@
 {
-  "about": "Team Phantom is the parent organization for our esports teams, TPCS and the community.",
-  "founder": {
-    "name": "Hollywood742",
-    "duties": "Oversees the esports organization: recruitment, team coordination, tournament opportunities, partnerships and organization development."
-  },
-  "coOwner": null,
-  "tpcsAdmin": ""
+  "about": "Team Phantom brings players together through our gaming community and the Team Phantom Championship Series.",
+  "founder": {"name": "Hollywood742", "duties": "Oversees the community, league administration and the direction of Team Phantom."},
+  "coOwner": "",
+  "tpcsAdmin": "League staff coordinate competition, support captains and keep the season running.",
+  "staff": []
 }

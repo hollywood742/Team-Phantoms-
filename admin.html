@@ -4,12 +4,12 @@
 <body data-page="admin"><header><div class="bar"><a class="brand" href="index.html"><img src="logo.png" alt="" onerror="this.remove()">TEAM PHANTOM</a><a href="index.html">Back to site</a></div></header>
 <main><h1 style="margin:30px 0 10px">Editor</h1>
 <div id="lg"><label>Password</label><input id="pw" type="password"><p style="margin-top:10px"><button id="go">Sign in</button></p></div>
-<div id="ed" hidden><label>What do you want to edit?</label><select id="ds"><option value="teams">Teams: captains, rosters, achievements</option><option value="matches">Esports matches and results</option><option value="community">Community</option><option value="leadership">About / leadership</option><option value="site">Home text and links (Discord, tryouts)</option></select>
-<div id="fm"></div><p><button id="sv">Save changes</button></p><p id="st"></p></div></main>
+<div id="ed" hidden><label>What do you want to edit?</label><select id="ds"><option value="site">Home &amp; links</option><option value="community">Community</option><option value="leadership">Staff &amp; leadership</option><option value="tpcs">TPCS information &amp; rules</option></select>
+<p class="meta">Live rosters, standings, schedules and results are published by Phantom HQ. This editor changes site information and links only.</p><div id="fm"></div><p><button id="sv">Save changes</button></p><p id="st"></p></div></main>
 <script src="site.js"></script>
 <script>
-const EM='gomezivj@gmail.com',P={gamertag:'',rank:''};
-const TPL={starters:P,subs:P,roster:P,matches:{team:'',opponent:'',tournament:'',date:'',status:'upcoming',result:'',score:''},teams:{name:'',slug:'',short:'',color:'#8b5cf6',logo:'',captain:'',starters:[],subs:[],tournaments:[],achievements:[]}};
+const EM='gomezivj@gmail.com';
+const TPL={staff:{name:'',role:'',duties:''}};
 const el=(t,c,x)=>{const n=document.createElement(t);if(c)n.className=c;if(x)n.textContent=x;return n};
 const clone=o=>JSON.parse(JSON.stringify(o));
 let D,N;
@@ -25,10 +25,10 @@ function build(host,obj,key,label){
   else{if(label!=='')host.append(el('label','',label||key));
     const i=String(v??'').length>50?el('textarea'):el('input');i.value=v??'';i.oninput=()=>obj[key]=i.value;host.append(i)}
 }
-async function load(){D=await get(N=ds.value);fm.innerHTML='';for(const k in D)build(fm,D,k);st.textContent=''}
+async function load(){const selected=ds.value;try{const data=await get(selected);if(ds.value!==selected)return;N=selected;D=data;fm.innerHTML='';for(const k in D)build(fm,D,k);st.textContent=''}catch(x){st.textContent='Could not load this section.'}}
 (async()=>{const{u,auth}=await fb();
  go.onclick=async()=>{try{await u.signInWithEmailAndPassword(auth,EM,pw.value)}catch(x){alert('Sign-in failed')}};
  u.onAuthStateChanged(auth,x=>{lg.hidden=!!x;ed.hidden=!x;if(x)load()});
  ds.onchange=load;
- sv.onclick=async()=>{const{f,db}=await fb();try{await f.setDoc(f.doc(db,'site','phantom'),{v2:{[N]:D}},{merge:true});st.textContent='Saved. Reload the site to see it.'}catch(x){st.textContent='Could not save: '+x.message}}})();
+ sv.onclick=async()=>{if(!D||N!==ds.value){st.textContent='Wait for the selected section to load.';return;}const{f,db}=await fb();try{await f.setDoc(f.doc(db,'site','phantom'),{v2:{[N]:D}},{merge:true});editorContent=null;st.textContent='Saved. Reload the site to see it.'}catch(x){st.textContent='Could not save: '+x.message}}})();
 </script></body></html>

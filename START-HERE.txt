@@ -1,0 +1,45 @@
+TEAM PHANTOM | COMMUNITY + TPCS UPDATE
+For the existing repository: https://github.com/hollywood742/Team-Phantoms-
+Based on the live repository's main branch (commit 333a31b).
+
+WHAT CHANGED
+- Removed the public competitive organization, team profiles and tryout sections.
+- Retained the original Team Phantom logo, purple styling and Firebase project.
+- Added Apex League and corrected all four rank ranges based on the updated league configuration:
+  Uprising S1-P2 | Ascent P3-D3 | Eclipse C1-C3 | Apex GC1-SSL.
+- Each league uses the same live Phantom HQ snapshot for rosters, standings,
+  scheduled matches, bye weeks, results, player statistics, free agents and playoffs.
+- The public website editor now offers Home & links, Community, Staff and TPCS information.
+  It preserves the existing sign-in and editor document. Existing Discord and registration
+  links are read from Firebase if configured. Competition data remains read-only on the website.
+- Old team and esports page URLs redirect visitors to TPCS.
+- Empty legacy roster/match JSONs replace those files without displaying obsolete records.
+
+INSTALL ON GITHUB
+1. Extract this ZIP on your PC.
+2. Open the repository above and sign in to GitHub as the repository owner.
+3. On the main branch, click Add file > Upload files.
+4. Drag all extracted files EXCEPT this START-HERE.txt into the upload area.
+   These files are intended for the repository root, not a new folder.
+5. Commit the changes. Allow GitHub Pages time to redeploy.
+6. Open https://hollywood742.github.io/Team-Phantoms-/ and refresh.
+   Select TPCS > Apex, check the current rosters and standings, and test the mobile menu.
+7. Optional but recommended to remove obsolete public image/archive files from the
+   current repository: delete team-black.png, team-cypher.png, team-ghost.png,
+   and team-phantom-site-v2.zip. None is used by the new website.
+   GitHub history remains recoverable.
+
+LIVE LEAGUE DATA
+The website itself requires no Phantom HQ replacement. It reads the existing
+Firestore site/phantom_hq document as before; all four leagues use the same schema.
+If you are still running the older Phantom HQ rank validation, update its registration
+ranges separately so C3 is eligible for Eclipse and Apex starts at GC1.
+If live data is stale or missing, run /publishwebsite as a Discord administrator
+while Phantom HQ is online, then refresh the page. Check that its Firebase
+configuration is working if the command fails.
+
+VERIFICATION
+JavaScript syntax and simulated Phantom HQ snapshot tests passed. All four league
+filters and data sections, legacy content suppression, links and offline behavior
+were checked locally. Live production Firebase data and the GitHub deployment
+were not tested; GitHub was signed out. No production changes were pushed.

@@ -1,42 +1,5 @@
 {
-  "about": "TPCS is Team Phantom's Rocket League 2v2 franchise championship series.",
-  "leagues": [
-    {
-      "name": "Uprising",
-      "description": ""
-    },
-    {
-      "name": "Ascent",
-      "description": ""
-    },
-    {
-      "name": "Eclipse",
-      "description": ""
-    }
-  ],
-  "howItWorks": [],
-  "divisions": [],
-  "registration": {
-    "notes": "",
-    "url": ""
-  },
-  "franchises": [],
-  "standings": [],
-  "schedule": [],
-  "results": [],
-  "currency": {
-    "summary": "",
-    "earn": [],
-    "spend": []
-  },
-  "freeAgency": {
-    "notes": "",
-    "players": []
-  },
-  "playoffs": {
-    "notes": "",
-    "bracketUrl": ""
-  },
-  "history": [],
+  "about": "The Team Phantom Championship Series is our community-run Rocket League 2v2 franchise competition.",
+  "registration": {"notes": "Contact the league staff in Discord for current registration and roster availability.", "url": ""},
   "rules": []
 }
